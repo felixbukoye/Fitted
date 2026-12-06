@@ -1,18 +1,19 @@
 import { cn } from '../lib/cn'
 
 export default function Placeholder({ screen }) {
-  if (screen.chrome === 'header') return null
-
   return (
-    <div className="flex h-full items-center justify-center px-5">
+    <div className="flex h-full flex-col items-center justify-center gap-2 px-5 py-10">
       <p
         className={cn(
           'text-center text-ink-900',
-          screen.serif ? 'font-serif text-title' : 'text-h2',
+          screen.serif || screen.chrome === 'none' || screen.chrome === 'frame'
+            ? 'font-serif text-title'
+            : 'text-h2',
         )}
       >
         {screen.name}
       </p>
+      <p className="text-center text-small text-ink-500">Coming soon</p>
     </div>
   )
 }
