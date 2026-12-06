@@ -36,7 +36,7 @@
   .phone-frame {
     @apply relative w-[390px] overflow-hidden bg-surface;
     height: 844px;
-    border-radius: 44px;
+    border-radius: 0;
     box-shadow:
       0 24px 48px rgba(60, 35, 20, 0.18),
       0 4px 12px rgba(60, 35, 20, 0.08);

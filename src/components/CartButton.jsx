@@ -15,7 +15,7 @@ export default function CartButton({ className }) {
       onClick={() => navigate('/cart')}
       className={
         className ||
-        'relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink-900 shadow-s1 transition-transform duration-200 ease-smooth active:scale-[0.98]'
+        'relative flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-900 shadow-s1 transition-transform duration-200 ease-smooth active:scale-[0.98]'
       }
     >
       <ShoppingBag size={20} strokeWidth={1.75} aria-hidden="true" />

@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react'
+import { Bot } from 'lucide-react'
 import { cn } from '../lib/cn'
 
 const sizes = {
@@ -26,7 +26,7 @@ export default function ZuriAvatar({ size = 'lg', className }) {
       )}
       style={{ background: 'linear-gradient(135deg, #F26B1D 0%, #CC4308 100%)' }}
     >
-      <Sparkles size={icons[variant]} strokeWidth={2} />
+      <Bot size={icons[variant]} strokeWidth={2} />
     </span>
   )
 }

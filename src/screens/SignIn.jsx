@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import Button from '../components/ui/Button'
+import Toast from '../components/ui/Toast'
 import { cn } from '../lib/cn'
 import { useStore } from '../store/StoreContext'
 
@@ -45,6 +46,7 @@ export default function SignIn() {
   const [codeDigits, setCodeDigits] = useState(Array(OTP_LENGTH).fill(''))
   const [codeError, setCodeError] = useState('')
   const [shaking, setShaking] = useState(false)
+  const [toast, setToast] = useState(null)
 
   const otpRefs = useRef([])
 
@@ -59,6 +61,12 @@ export default function SignIn() {
     const timer = window.setTimeout(() => otpRefs.current[0]?.focus(), 300)
     return () => window.clearTimeout(timer)
   }, [step])
+
+  useEffect(() => {
+    if (!toast) return undefined
+    const timer = window.setTimeout(() => setToast(null), 2400)
+    return () => window.clearTimeout(timer)
+  }, [toast])
 
   function handleValueChange(event) {
     const next = event.target.value
@@ -276,14 +284,16 @@ export default function SignIn() {
                 By continuing you agree to the{' '}
                 <button
                   type="button"
-                  className="text-brand-600 underline underline-offset-2"
+                  onClick={() => setToast({ message: 'Demo only.' })}
+                  className="min-h-11 px-1 py-2 text-brand-600 underline underline-offset-2"
                 >
                   Terms
                 </button>{' '}
                 and{' '}
                 <button
                   type="button"
-                  className="text-brand-600 underline underline-offset-2"
+                  onClick={() => setToast({ message: 'Demo only.' })}
+                  className="min-h-11 px-1 py-2 text-brand-600 underline underline-offset-2"
                 >
                   Privacy Policy
                 </button>
@@ -371,6 +381,8 @@ export default function SignIn() {
           )}
         </AnimatePresence>
       </div>
+
+      <Toast open={Boolean(toast)} message={toast?.message} />
     </div>
   )
 }

@@ -40,7 +40,7 @@ export default function BottomSheet({ open, onClose, title, children, className 
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface text-ink-900"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-ink-900"
               >
                 <X size={20} strokeWidth={1.75} aria-hidden="true" />
               </button>

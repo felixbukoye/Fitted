@@ -58,7 +58,7 @@ export default function FilterSheet({ open, onClose, filters, onApply, resultCou
           <h3 id="sort-heading" className="text-small font-semibold text-ink-900">
             Sort
           </h3>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1">
             {Object.entries(sortLabels).map(([id, label]) => (
               <Chip
                 key={id}
@@ -75,7 +75,7 @@ export default function FilterSheet({ open, onClose, filters, onApply, resultCou
           <h3 id="size-heading" className="text-small font-semibold text-ink-900">
             Size
           </h3>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1">
             {sizeLabels.map((label) => (
               <SizeChip
                 key={label}
@@ -91,7 +91,7 @@ export default function FilterSheet({ open, onClose, filters, onApply, resultCou
           <h3 id="colour-heading" className="text-small font-semibold text-ink-900">
             Colour
           </h3>
-          <div className="mt-3 flex flex-wrap gap-3">
+          <div className="no-scrollbar -mx-5 mt-3 flex gap-3 overflow-x-auto px-5 pb-1">
             {colours.map((colour) => {
               const selected = draft.colours.includes(colour.name)
               return (
@@ -180,7 +180,7 @@ export default function FilterSheet({ open, onClose, filters, onApply, resultCou
           <h3 id="seller-heading" className="text-small font-semibold text-ink-900">
             Seller
           </h3>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1">
             {sellers.map((seller) => (
               <Chip
                 key={seller.id}
