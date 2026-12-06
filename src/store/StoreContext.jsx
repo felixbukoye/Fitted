@@ -16,6 +16,7 @@ function createInitialState() {
     cart: [],
     wishlist: [...initialWishlist],
     savedLooks: [],
+    looks: [],
     currentLook: null,
     zuriConversation: [],
     measurements: { ...mockMeasurements },

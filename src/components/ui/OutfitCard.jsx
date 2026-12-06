@@ -2,7 +2,13 @@ import { formatMoney } from '../../lib/format'
 import Button from './Button'
 import { cn } from '../../lib/cn'
 
-export default function OutfitCard({ look, onOpen, onAdd, className }) {
+export default function OutfitCard({
+  look,
+  onOpen,
+  onAdd,
+  actionLabel = 'Add to bag',
+  className,
+}) {
   const total = look.items.reduce((sum, item) => sum + (item.price ?? 0), 0)
 
   return (
@@ -26,7 +32,7 @@ export default function OutfitCard({ look, onOpen, onAdd, className }) {
           {look.items.length} items, {formatMoney(total)}
         </p>
         <Button size="sm" className="mt-3 w-full" onClick={onAdd}>
-          Add to bag
+          {actionLabel}
         </Button>
       </div>
     </article>
