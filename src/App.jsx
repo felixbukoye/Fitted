@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from './components/AppShell'
 import Placeholder from './components/Placeholder'
@@ -28,6 +29,9 @@ import Profile from './screens/Profile'
 import StyleProfile from './screens/StyleProfile'
 import Home from './screens/Home'
 import Categories from './screens/Categories'
+import Splash from './screens/Splash'
+
+const SPLASH_KEY = 'fitted-splash-seen'
 
 const realScreens = {
   S1: <SignIn />,
@@ -57,6 +61,34 @@ const realScreens = {
 }
 
 export default function App() {
+  const [splashDone, setSplashDone] = useState(() => {
+    try {
+      return window.sessionStorage.getItem(SPLASH_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+
+  function finishSplash() {
+    try {
+      window.sessionStorage.setItem(SPLASH_KEY, '1')
+    } catch {
+      // ignore storage errors
+    }
+    setSplashDone(true)
+  }
+
+  useEffect(() => {
+    if (splashDone) return undefined
+    const timer = window.setTimeout(finishSplash, 1600)
+    return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [splashDone])
+
+  if (!splashDone) {
+    return <Splash onContinue={finishSplash} />
+  }
+
   return (
     <StoreProvider>
       <HashRouter>
