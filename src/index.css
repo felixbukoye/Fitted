@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-[#F3E4D9] font-sans text-ink-900 antialiased;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  #root {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+  }
+
+  @media (min-width: 640px) {
+    #root {
+      padding: 24px;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid #f26b1d;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .phone-frame {
+    @apply relative w-[390px] overflow-hidden bg-surface;
+    height: 844px;
+    border-radius: 44px;
+    box-shadow:
+      0 24px 48px rgba(60, 35, 20, 0.18),
+      0 4px 12px rgba(60, 35, 20, 0.08);
+  }
+
+  .price {
+    @apply font-sans text-price tabular-nums text-brand-600;
+  }
+
+  .price-sm {
+    @apply font-sans text-price-sm tabular-nums text-brand-600;
+  }
+}
+
+@media (max-width: 639px) {
+  body {
+    background: #fbf7f3;
+  }
+
+  .phone-frame {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Overlines are always uppercase, per the type scale. */
+.text-overline {
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer,
+  .animate-typing,
+  .animate-pulse-ring,
+  .animate-pop {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 150ms !important;
+    transition-property:
+      opacity,
+      background-color,
+      border-color,
+      color,
+      fill,
+      stroke,
+      box-shadow !important;
+  }
+}
