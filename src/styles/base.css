@@ -1,0 +1,291 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #f3e4d9;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  color: var(--ink-900);
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+#root {
+  display: contents;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+input {
+  font-family: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Type scale ---------- */
+
+.t-display {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
+  font-size: 2.25rem;
+  line-height: 2.625rem;
+  letter-spacing: -0.01em;
+}
+
+.t-wordmark {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
+  font-size: 1.75rem;
+  line-height: 2rem;
+}
+
+.t-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
+  font-size: 1.75rem;
+  line-height: 2.125rem;
+}
+
+.t-h2 {
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+}
+
+.t-h3 {
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+
+.t-body {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 400;
+}
+
+.t-small {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+}
+
+.t-small-m {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+}
+
+.t-caption {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+}
+
+.t-overline {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.t-price {
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-600);
+}
+
+.t-price-sm {
+  font-size: 1rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-600);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Phone frame ---------- */
+
+.phone {
+  position: relative;
+  width: var(--frame-w);
+  height: var(--frame-h);
+  border-radius: 44px;
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow:
+    0 30px 80px rgba(60, 35, 20, 0.28),
+    0 4px 16px rgba(60, 35, 20, 0.12);
+  flex: none;
+}
+
+.app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  animation: page-in var(--dur) var(--ease) both;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--s5) var(--s6);
+}
+
+.scroll::-webkit-scrollbar {
+  width: 0;
+  display: none;
+}
+
+.no-bar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 100ms !important;
+  }
+
+  /* keep fades, remove movement */
+  .screen,
+  .sheet,
+  .scrim,
+  .stagger > * {
+    animation-name: fade-in !important;
+    animation-duration: 150ms !important;
+    transform: none !important;
+  }
+
+  .toast {
+    animation-name: fade-in !important;
+    animation-duration: 150ms !important;
+    transform: translateX(-50%) !important;
+  }
+
+  .btn:active,
+  .add-btn:active,
+  .icon-btn:active,
+  .product-card__add:active {
+    transform: none !important;
+  }
+
+  .timeline__dot.is-current::after,
+  .typing i,
+  .skeleton::after {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 560px) {
+  body {
+    padding: 0;
+    background: var(--surface);
+  }
+
+  .phone {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

@@ -1,0 +1,106 @@
+/* ============ Product detail ============ */
+
+.detail-hero {
+  position: relative;
+  height: 54%;
+  flex: none;
+  background: var(--tile);
+}
+
+.detail-hero > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.detail-hero__top {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.thumb-rail {
+  position: absolute;
+  right: 16px;
+  top: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.thumb-rail__item {
+  width: 44px;
+  height: 56px;
+  border-radius: var(--r-12);
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: var(--shadow-s1);
+  opacity: 0.75;
+  transition:
+    opacity var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.thumb-rail__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumb-rail__item.is-active {
+  opacity: 1;
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 4px var(--brand-500);
+}
+
+.detail-sheet {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: var(--r-28) var(--r-28) 0 0;
+  margin-top: -28px;
+  padding: 12px 20px 0;
+}
+
+.detail-sheet::-webkit-scrollbar {
+  display: none;
+}
+
+.detail-sheet__grip {
+  width: 40px;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--line);
+  margin: 0 auto 16px;
+}
+
+.detail-sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* ============ Zuri tab ============ */
+
+.zuri-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ============ Profile stats ============ */
+
+.stat-tile {
+  background: var(--card);
+  border-radius: var(--r-20);
+  padding: 16px;
+  box-shadow: var(--shadow-s1);
+}
