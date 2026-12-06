@@ -1,25 +1,35 @@
 # Fitted
 
-A fashion shopping app with Zuri, an AI stylist. Warm peach and cream surfaces, a vivid orange accent, Playfair Display for the wordmark and page titles, Inter for everything else.
+A mobile fashion marketplace for Nigeria with Zuri, an AI stylist.
+
+Front-end only foundation: React, Vite, Tailwind CSS, React Router, Framer Motion and lucide-react. Mock data lives in `src/data/mock.js`. No backend.
 
 ## Run
 
-```bash
+```sh
 npm install
 npm run dev
 ```
 
-Open the printed local URL. On desktop the app renders inside a 390 x 844 phone frame centred on a soft peach background.
+The app renders inside a 390 x 844 phone frame centred on desktop, and fills the screen on phones.
 
-## Screens
+## Design system
 
-- Home: wordmark bar, search pill, hero banner, category tiles, New in row, looks by Zuri, two column grid
-- Shop: serif title, search with sort sheet, underline tabs, filter chips, product grid
-- Zuri: chat stylist with outfit cards and a budget bar, raised centre tab in the nav
-- Product detail: full bleed photo with thumbnail rail, white sheet, sticky Add to bag
-- Checkout: bag with budget bar, three step progress, delivery, payment, confirmation, order timeline
-- Wishlist and Profile with saved pieces and orders
+Part 1 of the design system is implemented as reusable components with states in `src/components/ui`:
 
-## Stack
+- Buttons, inputs, search pill, chips, underline tabs
+- Hero banner, category tile, product card, swatch, size chip, product sheet
+- Outfit card, budget bar, quantity stepper, chat bubbles
+- Bottom sheet, order timeline, toast, skeleton, empty state
 
-Vite, React, TypeScript, lucide-react, Fontsource (Playfair Display and Inter). State lives in two small context providers (`src/store.tsx` for cart, wishlist and toasts, `src/nav.tsx` for tabs and the screen stack). Design tokens are in `src/styles/tokens.css`.
+Shell pieces live in `src/components`: AppShell, BottomNav, PageHeader, Placeholder and Reset demo.
+
+## Routes
+
+Every screen is a placeholder that shows only its screen name. Bottom navigation appears on Home, Shop, Zuri, Wishlist and Profile. All other screens use the page header. Filters, size guide and swap item are bottom sheets, not routes.
+
+## Store and format
+
+`src/store/StoreContext.jsx` holds user, guest flag, cart, wishlist, saved looks, current look, Zuri conversation, measurements, style tags, orders and checkout choices. The Reset demo button (desktop, outside the phone frame) restores the initial mock state.
+
+`src/lib/format.js` formats money as ₦28,500 and dates as 22 Nov 2026.
