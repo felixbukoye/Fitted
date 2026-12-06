@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import {
+  initialStyleTags,
   initialWishlist,
   measurements as mockMeasurements,
   orders as mockOrders,
@@ -18,7 +19,7 @@ function createInitialState() {
     currentLook: null,
     zuriConversation: [],
     measurements: { ...mockMeasurements },
-    styleTags: [],
+    styleTags: [...initialStyleTags],
     orders: mockOrders.map((order) => ({
       ...order,
       items: order.items.map((item) => ({ ...item })),
@@ -40,7 +41,53 @@ const StoreProvider = ({ children }) => {
     setState((prev) => ({ ...prev, ...patch }))
   }, [])
 
-  const value = useMemo(() => ({ ...state, reset, update }), [state, reset, update])
+  const toggleWishlist = useCallback((productId) => {
+    setState((prev) => ({
+      ...prev,
+      wishlist: prev.wishlist.includes(productId)
+        ? prev.wishlist.filter((id) => id !== productId)
+        : [...prev.wishlist, productId],
+    }))
+  }, [])
+
+  const addToCart = useCallback((product, size, colour) => {
+    setState((prev) => {
+      const existing = prev.cart.find(
+        (item) =>
+          item.productId === product.id &&
+          item.size === size &&
+          item.colour === colour,
+      )
+      if (existing) {
+        return {
+          ...prev,
+          cart: prev.cart.map((item) =>
+            item === existing ? { ...item, qty: item.qty + 1 } : item,
+          ),
+        }
+      }
+      return {
+        ...prev,
+        cart: [
+          ...prev.cart,
+          {
+            productId: product.id,
+            name: product.name,
+            price: product.price,
+            image: product.image,
+            size,
+            colour,
+            qty: 1,
+          },
+        ],
+      }
+    })
+  }, [])
+
+  const value = useMemo(
+    () => ({ ...state, reset, update, toggleWishlist, addToCart }),
+    [state, reset, update, toggleWishlist, addToCart],
+  )
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }

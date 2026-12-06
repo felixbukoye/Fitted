@@ -1,11 +1,13 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { cn } from '../../lib/cn'
 
 export default function BottomSheet({ open, onClose, title, children, className }) {
   const reduceMotion = useReducedMotion()
+  const portalRoot = typeof document !== 'undefined' ? document.getElementById('phone-frame') : null
 
-  return (
+  const sheet = (
     <AnimatePresence>
       {open && (
         <>
@@ -49,4 +51,7 @@ export default function BottomSheet({ open, onClose, title, children, className 
       )}
     </AnimatePresence>
   )
+
+  if (portalRoot) return createPortal(sheet, portalRoot)
+  return sheet
 }

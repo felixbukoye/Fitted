@@ -1,14 +1,15 @@
 const header = 'header'
 const nav = 'nav'
 const none = 'none'
+const frame = 'frame'
 
 export const screens = [
-  { id: 'S1', path: '/sign-in', name: 'Sign in', chrome: none },
+  { id: 'S1', path: '/sign-in', name: 'Sign in', chrome: frame },
   { id: 'S2', path: '/', name: 'Home', chrome: nav },
   { id: 'S3', path: '/shop', name: 'Shop', chrome: nav, serif: true },
-  { id: 'S4', path: '/search', name: 'Search', chrome: header },
+  { id: 'S4', path: '/search', name: 'Search', chrome: none },
   { id: 'S5', path: '/products', name: 'Products', chrome: header },
-  { id: 'S7', path: '/product/:id', name: 'Product', chrome: header },
+  { id: 'S7', path: '/product/:id', name: 'Product', chrome: frame },
   { id: 'S9', path: '/product/:id/reviews', name: 'Reviews', chrome: header },
   { id: 'S10', path: '/seller/:id', name: 'Seller', chrome: header },
   { id: 'S11', path: '/zuri', name: 'Zuri', chrome: nav, serif: true },

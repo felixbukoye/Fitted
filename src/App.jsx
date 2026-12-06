@@ -3,8 +3,24 @@ import AppShell from './components/AppShell'
 import Placeholder from './components/Placeholder'
 import ResetButton from './components/ResetButton'
 import { screens } from './routes'
+import ProductDetail from './screens/ProductDetail'
+import ProductListing from './screens/ProductListing'
+import Reviews from './screens/Reviews'
+import Search from './screens/Search'
+import SellerStore from './screens/SellerStore'
+import Shop from './screens/Shop'
 import SignIn from './screens/SignIn'
 import StoreProvider from './store/StoreContext'
+
+const realScreens = {
+  S1: <SignIn />,
+  S3: <Shop />,
+  S4: <Search />,
+  S5: <ProductListing />,
+  S7: <ProductDetail />,
+  S9: <Reviews />,
+  S10: <SellerStore />,
+}
 
 export default function App() {
   return (
@@ -16,9 +32,7 @@ export default function App() {
               <Route
                 key={screen.id}
                 path={screen.path}
-                element={
-                  screen.id === 'S1' ? <SignIn /> : <Placeholder screen={screen} />
-                }
+                element={realScreens[screen.id] ?? <Placeholder screen={screen} />}
               />
             ))}
             <Route path="*" element={<Navigate to="/" replace />} />
