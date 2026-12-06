@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { SlidersHorizontal } from 'lucide-react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Chip from '../components/ui/Chip'
 import ProductCard from '../components/ui/ProductCard'
@@ -118,25 +117,6 @@ export default function Shop() {
             Clear filters
           </button>
         )}
-      </div>
-
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setFilterOpen(true)}
-          className="relative flex h-10 items-center gap-2 rounded-pill border border-line bg-white px-4 text-small font-medium text-ink-900"
-        >
-          <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden="true" />
-          Filter
-          {filterCount > 0 && (
-            <span className="flex h-5 min-w-5 items-center justify-center rounded-pill bg-brand-600 px-1 text-[11px] font-semibold tabular-nums text-white">
-              {filterCount}
-            </span>
-          )}
-        </button>
-        <Chip onClick={() => setFilterOpen(true)}>
-          Sort: {filters.sort === 'popular' ? 'Popular' : filters.sort === 'newest' ? 'Newest' : filters.sort === 'price-asc' ? 'Price low to high' : 'Price high to low'}
-        </Chip>
       </div>
 
       {shown.length === 0 ? (

@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from './components/AppShell'
 import Placeholder from './components/Placeholder'
 import ResetButton from './components/ResetButton'
@@ -59,7 +59,7 @@ const realScreens = {
 export default function App() {
   return (
     <StoreProvider>
-      <BrowserRouter>
+      <HashRouter>
         <Routes>
           <Route element={<AppShell />}>
             {screens.map((screen) => (
@@ -73,7 +73,7 @@ export default function App() {
           </Route>
         </Routes>
         <ResetButton />
-      </BrowserRouter>
+      </HashRouter>
     </StoreProvider>
   )
 }
