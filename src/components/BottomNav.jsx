@@ -1,11 +1,11 @@
-import { Heart, House, Sparkles, Store, User } from 'lucide-react'
+import { Bot, Heart, House, Store, User } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { cn } from '../lib/cn'
 
 const items = [
   { to: '/', label: 'Home', Icon: House, end: true },
   { to: '/shop', label: 'Shop', Icon: Store },
-  { to: '/zuri', label: 'Zuri', Icon: Sparkles, raised: true },
+  { to: '/zuri', label: 'Zuri', Icon: Bot, raised: true },
   { to: '/wishlist', label: 'Wishlist', Icon: Heart },
   { to: '/profile', label: 'Profile', Icon: User },
 ]

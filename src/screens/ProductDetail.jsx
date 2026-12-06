@@ -11,6 +11,7 @@ import {
   Star,
 } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
+import AsyncImage from '../components/ui/AsyncImage'
 import Button from '../components/ui/Button'
 import SizeChip from '../components/ui/SizeChip'
 import Swatch from '../components/ui/Swatch'
@@ -115,14 +116,17 @@ export default function ProductDetail() {
       <div className="relative h-[54%] shrink-0 overflow-hidden bg-tile">
         <motion.div
           ref={photoRef}
-          className="h-full w-full origin-top"
+          className="relative h-full w-full origin-top"
           animate={{ scale }}
           transition={{ duration: reduceMotion ? 0 : 0.1, ease: 'linear' }}
         >
-          <img
+          <AsyncImage
+            key={`${product.id}-${galleryIndex}`}
             src={gallery[galleryIndex]}
             alt={product.name}
-            className="h-full w-full object-cover"
+            fill
+            skeletonClassName="rounded-none"
+            imgClassName="h-full w-full object-cover"
           />
         </motion.div>
 
@@ -131,7 +135,7 @@ export default function ProductDetail() {
             type="button"
             onClick={() => navigate(-1)}
             aria-label="Go back"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink-900 shadow-s1 transition-transform duration-200 ease-smooth active:scale-[0.98]"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-900 shadow-s1 transition-transform duration-200 ease-smooth active:scale-[0.98]"
           >
             <ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -143,7 +147,7 @@ export default function ProductDetail() {
             onClick={() => toggleWishlist(product.id)}
             aria-pressed={saved}
             aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink-900 shadow-s1 transition-transform duration-200 ease-smooth active:scale-[0.98]"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-900 shadow-s1 transition-transform duration-200 ease-smooth active:scale-[0.98]"
           >
             <Heart
               size={20}
@@ -158,10 +162,14 @@ export default function ProductDetail() {
             aria-label="Share"
             onClick={() => {
               if (navigator.share) {
-                navigator.share({ title: product.name, url: window.location.href }).catch(() => {})
+                navigator
+                  .share({ title: product.name, url: window.location.href })
+                  .catch(() => setToast({ message: 'Demo only.' }))
+              } else {
+                setToast({ message: 'Demo only.' })
               }
             }}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink-900 shadow-s1 transition-transform duration-200 ease-smooth active:scale-[0.98]"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-900 shadow-s1 transition-transform duration-200 ease-smooth active:scale-[0.98]"
           >
             <Share2 size={20} strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -317,13 +325,18 @@ export default function ProductDetail() {
                 </p>
               )}
               {product.sizes.some((s) => s.soldOut) && (
-                <button
-                  type="button"
-                  onClick={() => setToast({ message: 'We will notify you when it is back' })}
-                  className="mt-3 text-small font-semibold text-brand-600"
-                >
-                  Notify me
-                </button>
+                <>
+                  <p className="mt-2 text-caption text-ink-500">
+                    Crossed sizes are sold out.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setToast({ message: 'We will notify you when it is back' })}
+                    className="mt-2 min-h-11 py-2 text-small font-semibold text-brand-600"
+                  >
+                    Notify me
+                  </button>
+                </>
               )}
             </section>
 
@@ -371,7 +384,7 @@ export default function ProductDetail() {
                     className="w-36 shrink-0 text-left"
                   >
                     <span className="block aspect-[4/5] overflow-hidden rounded-20 bg-tile">
-                      <img src={item.image} alt="" className="h-full w-full object-cover p-[10%]" />
+                      <img src={item.image} alt="" className="h-full w-full object-cover" />
                     </span>
                     <span className="mt-2 block truncate text-caption font-medium text-ink-900">
                       {item.name}

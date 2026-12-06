@@ -27,7 +27,7 @@ function CompactProductCard({ product, reason, onOpen }) {
         className="block w-full"
       >
         <span className="block aspect-[4/5] overflow-hidden rounded-20 bg-tile">
-          <img src={product.image} alt="" className="h-full w-full object-cover p-[10%]" />
+          <img src={product.image} alt="" className="h-full w-full object-cover" />
         </span>
         <span className="mt-2 block truncate text-caption font-medium text-ink-900">
           {product.name}

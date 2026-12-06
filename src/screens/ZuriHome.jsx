@@ -6,13 +6,20 @@ import Button from '../components/ui/Button'
 import Chip from '../components/ui/Chip'
 import ZuriAvatar from '../components/ZuriAvatar'
 import { formatMoney } from '../lib/format'
-import { buildOutfitMessage, occasions, quickPrompts } from '../lib/zuri'
+import {
+  BUDGET_MAX,
+  BUDGET_MIN,
+  BUDGET_STEP,
+  buildOutfitMessage,
+  occasions,
+  quickPrompts,
+} from '../lib/zuri'
 import { useStore } from '../store/StoreContext'
 import { cn } from '../lib/cn'
 
 export default function ZuriHome() {
   const navigate = useNavigate()
-  const { looks, update } = useStore()
+  const { looks } = useStore()
   const [occasion, setOccasion] = useState('')
   const [budget, setBudget] = useState(80000)
   const [draft, setDraft] = useState('')
@@ -50,7 +57,7 @@ export default function ZuriHome() {
           <h2 id="occasion-heading" className="sr-only">
             Occasion
           </h2>
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="flex flex-nowrap justify-start gap-2 overflow-x-auto no-scrollbar -mx-5 px-5">
             {occasions.map((item) => (
               <Chip
                 key={item}
@@ -65,7 +72,11 @@ export default function ZuriHome() {
 
         <section aria-labelledby="budget-heading" className="mt-7">
           <div className="flex items-center justify-between gap-3">
-            <label id="budget-heading" htmlFor="zuri-budget" className="text-small font-semibold text-ink-900">
+            <label
+              id="budget-heading"
+              htmlFor="zuri-budget"
+              className="text-small font-semibold text-ink-900"
+            >
               Budget
             </label>
             <span className="rounded-pill bg-ink-900 px-3 py-1 text-caption font-semibold tabular-nums text-white">
@@ -75,17 +86,19 @@ export default function ZuriHome() {
           <input
             id="zuri-budget"
             type="range"
-            min={10000}
-            max={150000}
-            step={5000}
+            min={BUDGET_MIN}
+            max={BUDGET_MAX}
+            step={BUDGET_STEP}
             value={budget}
             onChange={(event) => setBudget(Number(event.target.value))}
             aria-valuetext={formatMoney(budget)}
+            aria-valuemin={BUDGET_MIN}
+            aria-valuemax={BUDGET_MAX}
             className="mt-3 h-2 w-full accent-brand-500"
           />
           <div className="mt-1 flex justify-between text-caption tabular-nums text-ink-500">
-            <span>{formatMoney(10000)}</span>
-            <span>{formatMoney(150000)}</span>
+            <span>{formatMoney(BUDGET_MIN)}</span>
+            <span>{formatMoney(BUDGET_MAX)}</span>
           </div>
         </section>
 
@@ -104,6 +117,13 @@ export default function ZuriHome() {
                 {prompt}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => openChat('What should I wear for a date night under ₦120,000?')}
+              className="rounded-20 border border-line bg-white p-4 text-left text-small text-ink-900 shadow-s1 transition-transform duration-200 ease-smooth active:scale-[0.98]"
+            >
+              What should I wear for a date night?
+            </button>
           </div>
         </section>
 
@@ -177,7 +197,7 @@ export default function ZuriHome() {
             type="submit"
             aria-label="Send"
             className={cn(
-              'flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-transform duration-200 ease-smooth active:scale-95',
+              'flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform duration-200 ease-smooth active:scale-95',
               draft.trim() ? 'bg-brand-600 text-white' : 'bg-surface text-ink-400',
             )}
           >

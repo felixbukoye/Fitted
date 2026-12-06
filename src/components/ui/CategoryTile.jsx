@@ -1,4 +1,5 @@
 import { cn } from '../../lib/cn'
+import AsyncImage from './AsyncImage'
 
 export default function CategoryTile({ label, image, onClick, className, size = 'md' }) {
   const circle = size === 'lg' ? 'h-20 w-20' : 'h-16 w-16'
@@ -8,12 +9,20 @@ export default function CategoryTile({ label, image, onClick, className, size = 
     <button
       type="button"
       onClick={onClick}
-      className={cn('flex flex-col items-center gap-2', width, className)}
+      className={cn('flex min-h-11 flex-col items-center gap-2', width, className)}
     >
-      <span className={cn('overflow-hidden rounded-full bg-brand-50', circle)}>
-        <img src={image} alt="" className="h-full w-full object-cover" loading="lazy" />
+      <span className={cn('relative overflow-hidden rounded-full bg-brand-50', circle)}>
+        <AsyncImage
+          src={image}
+          alt=""
+          fill
+          skeletonClassName="rounded-full"
+          imgClassName="h-full w-full object-cover"
+        />
       </span>
-      <span className="text-center text-caption text-ink-700">{label}</span>
+      <span className="block w-full truncate whitespace-nowrap text-center text-caption text-ink-700">
+        {label}
+      </span>
     </button>
   )
 }

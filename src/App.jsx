@@ -13,17 +13,47 @@ import SignIn from './screens/SignIn'
 import StoreProvider from './store/StoreContext'
 import ZuriChat from './screens/ZuriChat'
 import ZuriHome from './screens/ZuriHome'
+import OutfitDetail from './screens/OutfitDetail'
+import SavedLooks from './screens/SavedLooks'
+import Cart from './screens/Cart'
+import CheckoutDelivery from './screens/CheckoutDelivery'
+import CheckoutPayment from './screens/CheckoutPayment'
+import CheckoutReview from './screens/CheckoutReview'
+import OrderConfirmed from './screens/OrderConfirmed'
+import Orders from './screens/Orders'
+import OrderTracking from './screens/OrderTracking'
+import OrderReturn from './screens/OrderReturn'
+import Wishlist from './screens/Wishlist'
+import Profile from './screens/Profile'
+import StyleProfile from './screens/StyleProfile'
+import Home from './screens/Home'
+import Categories from './screens/Categories'
 
 const realScreens = {
   S1: <SignIn />,
+  S2: <Home />,
   S3: <Shop />,
   S4: <Search />,
+  S27: <Categories />,
   S5: <ProductListing />,
   S7: <ProductDetail />,
   S9: <Reviews />,
   S10: <SellerStore />,
   S11: <ZuriHome />,
   S12: <ZuriChat />,
+  S13: <OutfitDetail />,
+  S15: <SavedLooks />,
+  S16: <Cart />,
+  S17: <CheckoutDelivery />,
+  S18: <CheckoutPayment />,
+  S19: <CheckoutReview />,
+  S20: <OrderConfirmed />,
+  S21: <Orders />,
+  S22: <OrderTracking />,
+  S23: <OrderReturn />,
+  S24: <Wishlist />,
+  S25: <Profile />,
+  S26: <StyleProfile />,
 }
 
 export default function App() {

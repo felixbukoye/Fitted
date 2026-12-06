@@ -23,7 +23,7 @@ export default function ProductCard({
           <img
             src={product.image}
             alt=""
-            className="h-full w-full object-cover p-[12%]"
+            className="h-full w-full object-cover"
             loading="lazy"
           />
         </button>
@@ -41,7 +41,7 @@ export default function ProductCard({
           aria-pressed={saved}
           aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name}`}
           className={cn(
-            'absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/85 backdrop-blur-sm transition-all duration-200 ease-smooth active:scale-95',
+            'absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/85 backdrop-blur-sm transition-all duration-200 ease-smooth active:scale-95',
             saved ? 'text-brand-600' : 'text-ink-700',
           )}
         >
@@ -52,7 +52,7 @@ export default function ProductCard({
           type="button"
           onClick={onAdd}
           aria-label={`Add ${product.name} to bag`}
-          className="absolute bottom-2 right-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-brand-500 text-white transition-transform duration-200 ease-smooth active:scale-95"
+          className="absolute bottom-2 right-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-brand-500 text-white transition-transform duration-200 ease-smooth active:scale-95"
         >
           <Plus size={18} strokeWidth={2} aria-hidden="true" />
         </button>

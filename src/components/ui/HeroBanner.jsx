@@ -1,3 +1,4 @@
+import AsyncImage from './AsyncImage'
 import Button from './Button'
 import { cn } from '../../lib/cn'
 
@@ -18,12 +19,15 @@ export default function HeroBanner({
       style={{ background: 'linear-gradient(135deg, #FDE3D3 0%, #F8C9AE 100%)' }}
       aria-label={headline}
     >
-      <img
-        src={image}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-y-0 right-0 h-full w-[55%] object-cover object-top"
-      />
+      <span aria-hidden="true" className="absolute inset-y-0 right-0 w-[55%] overflow-hidden">
+        <AsyncImage
+          src={image}
+          alt=""
+          fill
+          skeletonClassName="rounded-none"
+          imgClassName="h-full w-full object-cover object-top"
+        />
+      </span>
       <div
         aria-hidden="true"
         className="absolute inset-0"

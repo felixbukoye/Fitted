@@ -15,11 +15,10 @@ export default function AppShell() {
   const chrome = screen?.chrome ?? 'header'
 
   let title = screen?.name
-  let headerRight
+  let headerRight = <CartButton />
   if (screen?.id === 'S5') {
     const params = new URLSearchParams(location.search)
     title = params.get('category') || params.get('q') || 'Products'
-    headerRight = <CartButton />
   } else if (screen?.id === 'S10') {
     const sellerId = location.pathname.split('/').pop()
     title = sellers.find((s) => s.id === sellerId)?.name || 'Seller'

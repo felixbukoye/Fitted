@@ -31,9 +31,11 @@ export default function OutfitCard({
         <p className="mt-1 text-small tabular-nums text-ink-500">
           {look.items.length} items, {formatMoney(total)}
         </p>
-        <Button size="sm" className="mt-3 w-full" onClick={onAdd}>
-          {actionLabel}
-        </Button>
+        {onAdd && (
+          <Button size="sm" className="mt-3 w-full" onClick={onAdd}>
+            {actionLabel}
+          </Button>
+        )}
       </div>
     </article>
   )

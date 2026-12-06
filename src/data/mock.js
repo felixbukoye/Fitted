@@ -1,7 +1,7 @@
 export const user = {
-  id: 'u-bisi',
-  name: 'Bisi Adekunle',
-  firstName: 'Bisi',
+  id: 'u-felix',
+  name: 'Felix Adekunle',
+  firstName: 'Felix',
   age: 28,
   city: 'Lagos',
   phone: '+234 801 234 5678',

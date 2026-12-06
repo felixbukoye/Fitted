@@ -43,7 +43,7 @@ export default function ProductListing() {
   useEffect(() => {
     setLoading(true)
     setVisible(PAGE_SIZE)
-    const timer = window.setTimeout(() => setLoading(false), 500)
+    const timer = window.setTimeout(() => setLoading(false), 600)
     return () => window.clearTimeout(timer)
   }, [category, query])
 

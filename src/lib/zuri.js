@@ -20,16 +20,21 @@ export const quickPrompts = [
 
 export const followUpChips = ['Cheaper', 'More casual', 'Different colours', 'Add a bag']
 
+export const BUDGET_MIN = 10000
+export const BUDGET_MAX = 1000000
+export const BUDGET_STEP = 5000
+
 const weddingItems = () =>
   ['ankara-wrap-midi-dress', 'gold-block-heels', 'beaded-clutch-bag', 'gold-hoop-earrings'].map(byId)
 
 const brotherItems = () =>
   ['cargo-pants', 'oversized-graphic-tee', 'white-leather-sneakers'].map(byId)
 
-function makeLook(id, name, items) {
+function makeLook(id, name, items, budget) {
   return {
     id,
     name,
+    budget: budget || 80000,
     items,
     total: items.reduce((sum, item) => sum + item.price, 0),
   }
@@ -83,8 +88,171 @@ function isLoafers(message) {
   return /loafer/i.test(message)
 }
 
-function weddingReply() {
-  const look = makeLook('wedding-ankara', 'Wedding guest', weddingItems())
+function extractBudget(message) {
+  const text = message.replace(/\s/g, '')
+  const naira = text.match(/₦([\d,]+)/)
+  if (naira) return Number(naira[1].replace(/,/g, ''))
+  const under = text.match(/(?:under|below|within|max|upto|budgetof)(₦?[\d,]+)/i)
+  if (under) return Number(under[1].replace(/[₦,]/g, ''))
+  const plain = text.match(/([\d]+)k\b/i)
+  if (plain) return Number(plain[1]) * 1000
+  return null
+}
+
+const occasionRules = [
+  { id: 'wedding', re: /wedding|owambe|aso ebi|engagement|traditional marriage/i, label: 'Wedding guest' },
+  { id: 'office', re: /office|work|meeting|interview|corporate|business/i, label: 'Office' },
+  { id: 'church', re: /church|service|sunday|fellowship|masquerade/i, label: 'Church' },
+  { id: 'date', re: /date|dinner|romantic|anniversary/i, label: 'Date night' },
+  { id: 'casual', re: /casual|everyday|errand|hangout|chill|streetwear/i, label: 'Casual' },
+  { id: 'party', re: /party|club|birthday|celebration|festival/i, label: 'Party' },
+  { id: 'travel', re: /travel|airport|flight|holiday|vacation/i, label: 'Travel' },
+  { id: 'gift', re: /gift|present|birthday gift/i, label: 'Gift' },
+]
+
+function detectOccasion(message) {
+  for (const rule of occasionRules) {
+    if (rule.re.test(message)) return rule
+  }
+  return null
+}
+
+function productsForOccasion(occasionId, budget) {
+  const occasionMap = {
+    wedding: ['Wedding guest', 'Date night', 'Church'],
+    office: ['Office'],
+    church: ['Church'],
+    date: ['Date night'],
+    casual: ['Casual'],
+    party: ['Date night', 'Wedding guest'],
+    travel: ['Casual'],
+    gift: ['Wedding guest', 'Office', 'Casual'],
+  }
+  const labels = occasionMap[occasionId] || []
+  let pool = products.filter((p) => p.occasions.some((o) => labels.includes(o)))
+  if (budget) pool = pool.filter((p) => p.price <= budget)
+  if (pool.length < 3) {
+    const extras = products
+      .filter((p) => !pool.includes(p) && (!budget || p.price <= budget))
+      .sort((a, b) => b.rating - a.rating)
+    pool = [...pool, ...extras]
+  }
+  return pool.sort((a, b) => b.rating * b.reviewCount - a.rating * a.reviewCount)
+}
+
+function buildAdviceLook(occasion, budget) {
+  const picks = productsForOccasion(occasion.id, budget).slice(0, 4)
+  if (picks.length === 0) return null
+  const total = picks.reduce((sum, p) => sum + p.price, 0)
+  const name = occasion.label || 'Your look'
+  const id = `advice-${occasion.id}-${budget || 'any'}`
+  if (budget && total > budget) {
+    const affordable = productsForOccasion(occasion.id, budget)
+    const fitted = []
+    let sum = 0
+    for (const p of affordable) {
+      if (sum + p.price <= budget && fitted.length < 4) {
+        fitted.push(p)
+        sum += p.price
+      }
+    }
+    if (fitted.length >= 2) {
+      return makeLook(id, name, fitted, budget)
+    }
+  }
+  return makeLook(id, name, picks, budget)
+}
+
+function adviceReply(message) {
+  const occasion = detectOccasion(message)
+  const budget = extractBudget(message)
+  const styleMatch = message.match(
+    /smart casual|formal|traditional|sporty|relaxed|elegant|classic|boho/i,
+  )
+  const style = styleMatch ? styleMatch[0] : null
+
+  if (occasion) {
+    const look = buildAdviceLook(occasion, budget)
+    if (look) {
+      const budgetLine = budget
+        ? `Pieces stay under ${formatMoney(budget)}.`
+        : 'Here are pieces that match the occasion.'
+      const styleLine = style ? `A ${style.toLowerCase()} take on this.` : ''
+      return {
+        look,
+        blocks: [
+          {
+            type: 'text',
+            text: `For ${occasion.label.toLowerCase()}, start with this. ${budgetLine}${styleLine ? ` ${styleLine}` : ''}`.trim(),
+          },
+          { type: 'look', look },
+          { type: 'chips', options: ['Cheaper', 'More casual', 'Different colours'] },
+        ],
+      }
+    }
+  }
+
+  if (style) {
+    const picks = products
+      .filter((p) => !budget || p.price <= budget)
+      .sort((a, b) => b.rating - a.rating)
+      .slice(0, 3)
+    if (picks.length) {
+      return {
+        blocks: [
+          {
+            type: 'text',
+            text: `For a ${style.toLowerCase()} outfit, try these pieces${
+              budget ? ` under ${formatMoney(budget)}` : ''
+            }. Tell me the occasion for a full look.`,
+          },
+          {
+            type: 'products',
+            products: picks,
+            reasons: Object.fromEntries(picks.map((p) => [p.id, productReason(p.id)])),
+          },
+          { type: 'chips', options: ['Cheaper', 'Add a bag'] },
+        ],
+      }
+    }
+  }
+
+  if (budget && budget <= 60000) {
+    const affordable = products.filter((p) => p.price <= budget).sort((a, b) => b.rating - a.rating)
+    const picks = affordable.slice(0, 3)
+    if (picks.length) {
+      return {
+        blocks: [
+          {
+            type: 'text',
+            text: `With ${formatMoney(budget)}, these are strong options. Tell me where you are going for a full outfit.`,
+          },
+          {
+            type: 'products',
+            products: picks,
+            reasons: Object.fromEntries(picks.map((p) => [p.id, productReason(p.id)])),
+          },
+          { type: 'chips', options: ['More casual', 'Different colours'] },
+        ],
+      }
+    }
+  }
+
+  return {
+    blocks: [
+      {
+        type: 'text',
+        text: 'Tell me the occasion, the vibe and your max budget. For example: date night under ₦100,000 or smart casual for church.',
+      },
+      { type: 'chips', options: ['Wedding guest', 'Office', 'Date night'] },
+    ],
+  }
+}
+
+function weddingReply(budget) {
+  const cap = budget || 80000
+  const look = makeLook('wedding-ankara', 'Wedding guest', weddingItems(), cap)
+  const left = cap - look.total
   return {
     look,
     blocks: [
@@ -95,7 +263,10 @@ function weddingReply() {
       { type: 'look', look },
       {
         type: 'text',
-        text: `You have ${formatMoney(8500)} left. The silk head wrap is ${formatMoney(8000)} if you want it.`,
+        text:
+          left >= 0
+            ? `You have ${formatMoney(left)} left. The silk head wrap is ${formatMoney(8000)} if you want it.`
+            : `The silk head wrap is ${formatMoney(8000)} if you want to complete the look.`,
       },
       { type: 'products', products: [byId('silk-head-wrap')] },
       { type: 'chips', options: ['Cheaper', 'Different colours'] },
@@ -104,7 +275,7 @@ function weddingReply() {
 }
 
 function brotherReply() {
-  const look = makeLook('smart-casual-brother', 'Smart casual', brotherItems())
+  const look = makeLook('smart-casual-brother', 'Smart casual', brotherItems(), 60000)
   return {
     look,
     blocks: [
@@ -131,10 +302,7 @@ function loafersReply() {
   const picks = ['cargo-pants', 'denim-jacket', 'canvas-tote-bag'].map(byId)
   return {
     blocks: [
-      {
-        type: 'text',
-        text: 'These pieces work well with leather loafers.',
-      },
+      { type: 'text', text: 'These pieces work well with leather loafers.' },
       {
         type: 'products',
         products: picks,
@@ -170,7 +338,7 @@ function cheaperReply(lastLook) {
     .sort((a, b) => b.price - a.price)
   const replacement = candidates[0]
   if (replacement) items[maxIndex] = replacement
-  const look = makeLook(`${lastLook.id}-cheaper`, lastLook.name, items)
+  const look = makeLook(`${lastLook.id}-cheaper`, lastLook.name, items, lastLook.budget)
   return {
     look,
     blocks: [
@@ -219,6 +387,15 @@ function addABagReply() {
   }
 }
 
+function looksLikePreset(text) {
+  return (
+    isWeddingBudget(text) ||
+    isBrotherStreetwear(text) ||
+    isSizeAnkara(text) ||
+    isLoafers(text)
+  )
+}
+
 export function matchZuriReply(message, { lastLook } = {}) {
   const text = message.trim()
   if (isCheaper(text)) return cheaperReply(lastLook)
@@ -226,9 +403,26 @@ export function matchZuriReply(message, { lastLook } = {}) {
   if (isAddABag(text)) return addABagReply()
   if (isMoreCasual(text)) return moreCasualReply()
   if (isSizeAnkara(text)) return sizeReply()
-  if (isWeddingBudget(text)) return weddingReply()
+
+  const budget = extractBudget(text)
+  if (isWeddingBudget(text)) return weddingReply(budget)
   if (isBrotherStreetwear(text)) return brotherReply()
   if (isLoafers(text)) return loafersReply()
+
+  if (looksLikePreset(text)) return adviceReply(text)
+
+  // Free-form: what to wear, outfit ideas, style questions
+  if (
+    /what (should|can|do) i wear|what to wear|outfit|dress me|suggest|recommend|wear for|how should i dress|help me (pick|choose|dress)/i.test(
+      text,
+    ) ||
+    detectOccasion(text) ||
+    extractBudget(text) ||
+    /smart casual|formal|traditional|sporty|elegant|classic/i.test(text)
+  ) {
+    return adviceReply(text)
+  }
+
   return defaultReply()
 }
 
