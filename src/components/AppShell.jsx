@@ -21,7 +21,7 @@ export default function AppShell() {
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={location.pathname}
-              className="min-h-full"
+              className={chrome === 'none' ? 'h-full' : 'min-h-full'}
               initial={{ opacity: 0, x: reduceMotion ? 0 : 16 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: reduceMotion ? 0 : -16 }}

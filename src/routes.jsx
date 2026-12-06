@@ -1,8 +1,9 @@
 const header = 'header'
 const nav = 'nav'
+const none = 'none'
 
 export const screens = [
-  { id: 'S1', path: '/sign-in', name: 'Sign in', chrome: header },
+  { id: 'S1', path: '/sign-in', name: 'Sign in', chrome: none },
   { id: 'S2', path: '/', name: 'Home', chrome: nav },
   { id: 'S3', path: '/shop', name: 'Shop', chrome: nav, serif: true },
   { id: 'S4', path: '/search', name: 'Search', chrome: header },

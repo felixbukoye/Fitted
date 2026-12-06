@@ -3,6 +3,7 @@ import AppShell from './components/AppShell'
 import Placeholder from './components/Placeholder'
 import ResetButton from './components/ResetButton'
 import { screens } from './routes'
+import SignIn from './screens/SignIn'
 import StoreProvider from './store/StoreContext'
 
 export default function App() {
@@ -15,7 +16,9 @@ export default function App() {
               <Route
                 key={screen.id}
                 path={screen.path}
-                element={<Placeholder screen={screen} />}
+                element={
+                  screen.id === 'S1' ? <SignIn /> : <Placeholder screen={screen} />
+                }
               />
             ))}
             <Route path="*" element={<Navigate to="/" replace />} />
