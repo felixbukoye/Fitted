@@ -11,6 +11,8 @@ import SellerStore from './screens/SellerStore'
 import Shop from './screens/Shop'
 import SignIn from './screens/SignIn'
 import StoreProvider from './store/StoreContext'
+import ZuriChat from './screens/ZuriChat'
+import ZuriHome from './screens/ZuriHome'
 
 const realScreens = {
   S1: <SignIn />,
@@ -20,6 +22,8 @@ const realScreens = {
   S7: <ProductDetail />,
   S9: <Reviews />,
   S10: <SellerStore />,
+  S11: <ZuriHome />,
+  S12: <ZuriChat />,
 }
 
 export default function App() {

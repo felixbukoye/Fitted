@@ -13,7 +13,7 @@ export const screens = [
   { id: 'S9', path: '/product/:id/reviews', name: 'Reviews', chrome: header },
   { id: 'S10', path: '/seller/:id', name: 'Seller', chrome: header },
   { id: 'S11', path: '/zuri', name: 'Zuri', chrome: nav, serif: true },
-  { id: 'S12', path: '/zuri/chat', name: 'Chat', chrome: header },
+  { id: 'S12', path: '/zuri/chat', name: 'Chat', chrome: frame },
   { id: 'S13', path: '/look/:id', name: 'Look', chrome: header },
   { id: 'S15', path: '/looks', name: 'Looks', chrome: header },
   { id: 'S16', path: '/cart', name: 'Cart', chrome: header },
