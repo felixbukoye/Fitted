@@ -9,6 +9,8 @@ export const occasions = [
   'Church',
   'Date night',
   'Casual',
+  'Party',
+  'Travel',
   'Gift',
 ]
 
@@ -23,6 +25,26 @@ export const followUpChips = ['Cheaper', 'More casual', 'Different colours', 'Ad
 export const BUDGET_MIN = 10000
 export const BUDGET_MAX = 1000000
 export const BUDGET_STEP = 5000
+
+// Occasion guidance researched for Nigerian dress culture (2026)
+const occasionTips = {
+  wedding:
+    'For Nigerian weddings: lace, Ankara, or aso oke with gele for women; agbada, kaftan, or senator with cap for men. Avoid white (bride only) and match the colour of the day if given. Block heels beat stilettos for long owambe days.',
+  office:
+    'For Lagos and Abuja offices: tailored dresses, blouses with trousers, or pencil skirts for women; pressed shirts, blazers, and chinos or native wear on Fridays for men. Keep jewellery polished and shoes clean.',
+  church:
+    'For Sunday service: modest midi or full-length dresses with sleeves, or smart native wear. Structured bags and tasteful jewellery. Avoid anything too revealing.',
+  date:
+    'For date night: a satin slip or lace midi with heels, or dark jeans with a fine knit and blazer. Swap flats for heels and add a statement bag to lift a daytime look.',
+  casual:
+    'For everyday Lagos life: breathable cotton, clean sneakers or leather sandals, a crossbody or tote. Ankara tops with jeans work for casual Fridays and hangouts.',
+  party:
+    'For parties and birthdays: sequins, corset styles, or bold Ankara with statement earrings and a mini bag. Keep one focal piece and let accessories support it.',
+  travel:
+    'For airport and holiday dressing: relaxed linen or cotton, easy layers, clean runners, and a roomy tote or crossbody. Comfort first, still put together.',
+  gift:
+    'Good gifts: beaded clutches, hoop earrings, scarves, loafers, or a classic watch. Stick to versatile colours the recipient already wears.',
+}
 
 const weddingItems = () =>
   ['ankara-wrap-midi-dress', 'gold-block-heels', 'beaded-clutch-bag', 'gold-hoop-earrings'].map(byId)
@@ -59,7 +81,7 @@ function isDifferentColours(message) {
 }
 
 function isMoreCasual(message) {
-  return /more casual|casual/i.test(message) && !/smart casual|brother/i.test(message)
+  return /more casual|casual version|make it casual|dial down/i.test(message) && !/smart casual|brother/i.test(message)
 }
 
 function isAddABag(message) {
@@ -119,13 +141,13 @@ function detectOccasion(message) {
 
 function productsForOccasion(occasionId, budget) {
   const occasionMap = {
-    wedding: ['Wedding guest', 'Date night', 'Church'],
+    wedding: ['Wedding guest'],
     office: ['Office'],
     church: ['Church'],
     date: ['Date night'],
     casual: ['Casual'],
-    party: ['Date night', 'Wedding guest'],
-    travel: ['Casual'],
+    party: ['Party', 'Date night', 'Wedding guest'],
+    travel: ['Travel', 'Casual'],
     gift: ['Wedding guest', 'Office', 'Casual'],
   }
   const labels = occasionMap[occasionId] || []
@@ -137,7 +159,41 @@ function productsForOccasion(occasionId, budget) {
       .sort((a, b) => b.rating - a.rating)
     pool = [...pool, ...extras]
   }
-  return pool.sort((a, b) => b.rating * b.reviewCount - a.rating * a.reviewCount)
+  // Prefer a complete outfit: main piece, second piece, shoes, accessory
+  const slotPriority = [
+    (p) => p.categories.includes('Dresses') || p.categories.includes('Native wear'),
+    (p) =>
+      p.categories.includes('Tops') ||
+      p.categories.includes('Bottoms') ||
+      p.categories.includes('Jackets'),
+    (p) => p.categories.includes('Shoes'),
+    (p) => p.categories.includes('Bags') || p.categories.includes('Accessories'),
+  ]
+  const scored = [...pool].sort((a, b) => {
+    const sa = slotPriority.findIndex((fn) => fn(a))
+    const sb = slotPriority.findIndex((fn) => fn(b))
+    const ra = (sa === -1 ? 9 : sa)
+    const rb = (sb === -1 ? 9 : sb)
+    if (ra !== rb) return ra - rb
+    return b.rating * b.reviewCount - a.rating * a.reviewCount
+  })
+  const picked = []
+  const seen = new Set()
+  for (const fn of slotPriority) {
+    const match = scored.find((p) => fn(p) && !seen.has(p.id))
+    if (match) {
+      picked.push(match)
+      seen.add(match.id)
+    }
+  }
+  for (const p of scored) {
+    if (picked.length >= 4) break
+    if (!seen.has(p.id)) {
+      picked.push(p)
+      seen.add(p.id)
+    }
+  }
+  return picked.length ? picked : scored
 }
 
 function buildAdviceLook(occasion, budget) {
@@ -177,13 +233,14 @@ function adviceReply(message) {
       const budgetLine = budget
         ? `Pieces stay under ${formatMoney(budget)}.`
         : 'Here are pieces that match the occasion.'
-      const styleLine = style ? `A ${style.toLowerCase()} take on this.` : ''
+      const tip = occasionTips[occasion.id] ? ` ${occasionTips[occasion.id]}` : ''
+      const styleLine = style ? ` A ${style.toLowerCase()} take on this.` : ''
       return {
         look,
         blocks: [
           {
             type: 'text',
-            text: `For ${occasion.label.toLowerCase()}, start with this. ${budgetLine}${styleLine ? ` ${styleLine}` : ''}`.trim(),
+            text: `For ${occasion.label.toLowerCase()}, start with this. ${budgetLine}${tip}${styleLine}`.trim(),
           },
           { type: 'look', look },
           { type: 'chips', options: ['Cheaper', 'More casual', 'Different colours'] },
