@@ -11,7 +11,6 @@ import {
   Star,
 } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
-import AsyncImage from '../components/ui/AsyncImage'
 import Button from '../components/ui/Button'
 import SizeChip from '../components/ui/SizeChip'
 import Swatch from '../components/ui/Swatch'
@@ -25,7 +24,7 @@ import {
   productCopy,
   sellers,
 } from '../data/mock'
-import { displayBadge, sellerName } from '../lib/catalog'
+import { sellerName } from '../lib/catalog'
 import { formatMoney } from '../lib/format'
 import { cn } from '../lib/cn'
 import SizeGuide from './SizeGuide'
@@ -52,7 +51,7 @@ export default function ProductDetail() {
   const [fly, setFly] = useState(null)
 
   const photoRef = useRef(null)
-  const sheetRef = useRef(null)
+  const scrollRef = useRef(null)
 
   useEffect(() => {
     if (!product) return
@@ -63,6 +62,7 @@ export default function ProductDetail() {
     setDescOpen(false)
     setOpenRow(null)
     setSheetScroll(0)
+    if (scrollRef.current) scrollRef.current.scrollTop = 0
   }, [product])
 
   useEffect(() => {
@@ -91,7 +91,7 @@ export default function ProductDetail() {
   function handleAdd() {
     if (!size) {
       setSizeError(true)
-      sheetRef.current?.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
+      scrollRef.current?.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
       return
     }
     addToCart(product, size, colour?.name || product.colours[0]?.name)
@@ -113,102 +113,117 @@ export default function ProductDetail() {
 
   return (
     <div className="relative flex h-full flex-col bg-white">
-      <div className="relative h-[54%] shrink-0 overflow-hidden bg-tile">
-        <motion.div
-          ref={photoRef}
-          className="relative h-full w-full origin-top"
-          animate={{ scale }}
-          transition={{ duration: reduceMotion ? 0 : 0.1, ease: 'linear' }}
-        >
-          <AsyncImage
-            key={`${product.id}-${galleryIndex}`}
-            src={gallery[galleryIndex]}
-            alt={product.name}
-            fill
-            skeletonClassName="rounded-none"
-            imgClassName="h-full w-full object-cover"
-          />
-        </motion.div>
-
-        <div className="absolute left-4 top-4 flex gap-2">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            aria-label="Go back"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-900 shadow-s1 transition-transform duration-200 ease-smooth active:scale-[0.98]"
-          >
-            <ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="absolute right-4 top-4 flex gap-2">
-          <button
-            type="button"
-            onClick={() => toggleWishlist(product.id)}
-            aria-pressed={saved}
-            aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-900 shadow-s1 transition-transform duration-200 ease-smooth active:scale-[0.98]"
-          >
-            <Heart
-              size={20}
-              strokeWidth={1.75}
-              fill={saved ? 'currentColor' : 'none'}
-              className={saved ? 'text-brand-600' : ''}
-              aria-hidden="true"
-            />
-          </button>
-          <button
-            type="button"
-            aria-label="Share"
-            onClick={() => {
-              if (navigator.share) {
-                navigator
-                  .share({ title: product.name, url: window.location.href })
-                  .catch(() => setToast({ message: 'Demo only.' }))
-              } else {
-                setToast({ message: 'Demo only.' })
-              }
-            }}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-900 shadow-s1 transition-transform duration-200 ease-smooth active:scale-[0.98]"
-          >
-            <Share2 size={20} strokeWidth={1.75} aria-hidden="true" />
-          </button>
-          <CartButton />
-        </div>
-
-        <div className="absolute bottom-4 right-4 flex flex-col gap-2">
-          {gallery.slice(0, 3).map((src, i) => (
-            <button
-              key={src}
-              type="button"
-              onClick={() => setGalleryIndex(i)}
-              aria-label={`Photo ${i + 1}`}
-              aria-pressed={galleryIndex === i}
-              className={cn(
-                'h-[72px] w-14 overflow-hidden rounded-14 border-2 transition-colors duration-200 ease-smooth',
-                galleryIndex === i ? 'border-brand-600' : 'border-white/80',
-              )}
-            >
-              <img src={src} alt="" className="h-full w-full object-cover" />
-            </button>
-          ))}
-          {extraCount > 0 && (
-            <span
-              aria-hidden="true"
-              className="flex h-[72px] w-14 items-center justify-center rounded-14 bg-white/90 text-small font-semibold text-ink-900"
-            >
-              +{extraCount}
-            </span>
-          )}
-        </div>
-      </div>
-
       <div
-        ref={sheetRef}
+        ref={scrollRef}
         onScroll={(event) => setSheetScroll(event.currentTarget.scrollTop)}
-        className="no-scrollbar relative z-10 -mt-7 min-h-0 flex-1 overflow-y-auto rounded-t-28 bg-white"
+        className="no-scrollbar relative min-h-0 flex-1 overflow-y-auto"
       >
-        <div className="px-5 pb-24 pt-5">
+        <div className="sticky top-0 z-0 h-[54%] overflow-hidden bg-tile">
+          <motion.div
+            ref={photoRef}
+            className="absolute inset-0 origin-top"
+            animate={{ scale }}
+            transition={{ duration: reduceMotion ? 0 : 0.1, ease: 'linear' }}
+          >
+            <AnimatePresence initial={false}>
+              <motion.div
+                key={`${product.id}-${galleryIndex}`}
+                className="absolute inset-0"
+                initial={{ x: reduceMotion ? 0 : '-100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: reduceMotion ? 0 : '100%' }}
+                transition={{
+                  duration: reduceMotion ? 0 : 0.4,
+                  ease: [0.2, 0.8, 0.2, 1],
+                }}
+              >
+                <img
+                  src={gallery[galleryIndex]}
+                  alt={product.name}
+                  className="h-full w-full object-cover"
+                />
+              </motion.div>
+            </AnimatePresence>
+          </motion.div>
+
+          <div className="absolute left-4 top-4 flex gap-2">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              aria-label="Go back"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-900 shadow-s1 transition-transform duration-200 ease-smooth active:scale-[0.98]"
+            >
+              <ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="absolute right-4 top-4 flex gap-2">
+            <button
+              type="button"
+              onClick={() => toggleWishlist(product.id)}
+              aria-pressed={saved}
+              aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-900 shadow-s1 transition-transform duration-200 ease-smooth active:scale-[0.98]"
+            >
+              <Heart
+                size={20}
+                strokeWidth={1.75}
+                fill={saved ? 'currentColor' : 'none'}
+                className={saved ? 'text-brand-600' : ''}
+                aria-hidden="true"
+              />
+            </button>
+            <button
+              type="button"
+              aria-label="Share"
+              onClick={() => {
+                if (navigator.share) {
+                  navigator
+                    .share({ title: product.name, url: window.location.href })
+                    .catch(() => setToast({ message: 'Demo only.' }))
+                } else {
+                  setToast({ message: 'Demo only.' })
+                }
+              }}
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-900 shadow-s1 transition-transform duration-200 ease-smooth active:scale-[0.98]"
+            >
+              <Share2 size={20} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+            <CartButton />
+          </div>
+
+          <div className="absolute bottom-4 right-4 flex flex-col gap-2">
+            {gallery.slice(0, 3).map((src, i) => (
+              <button
+                key={src}
+                type="button"
+                onClick={() => setGalleryIndex(i)}
+                aria-label={`Photo ${i + 1}`}
+                aria-pressed={galleryIndex === i}
+                className={cn(
+                  'h-[72px] w-14 overflow-hidden rounded-14 border-2 transition-colors duration-200 ease-smooth',
+                  galleryIndex === i ? 'border-brand-600' : 'border-white/80',
+                )}
+              >
+                <img src={src} alt="" className="h-full w-full object-cover" />
+              </button>
+            ))}
+            {extraCount > 0 && (
+              <span
+                aria-hidden="true"
+                className="flex h-[72px] w-14 items-center justify-center rounded-14 bg-white/90 text-small font-semibold text-ink-900"
+              >
+                +{extraCount}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="relative z-10 -mt-8 rounded-t-28 bg-white shadow-[0_-8px_32px_rgba(60,35,20,0.08)]">
+          <div aria-hidden="true" className="flex justify-center pt-3">
+            <span className="h-1 w-10 rounded-pill bg-line" />
+          </div>
+          <div className="px-5 pb-24 pt-4">
             <div className="flex items-start justify-between gap-3">
               <h1 className="text-h3 text-ink-900">{product.name}</h1>
               <button
@@ -402,6 +417,7 @@ export default function ProductDetail() {
                 Style with Zuri
               </Button>
             </section>
+          </div>
         </div>
       </div>
 
